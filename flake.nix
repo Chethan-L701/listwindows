@@ -17,7 +17,7 @@
         {
             packages.default = rustPlatform.buildRustPackage {
                 pname = "listwindows";
-                version = "0.2.0";
+                version = "0.2.1";
                 src = self;
 
                 cargoLock.lockFile = ./Cargo.lock;

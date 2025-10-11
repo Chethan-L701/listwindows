@@ -9,11 +9,10 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +4 /etc/nixos/scripts/window-picker.sh
+badd +3 Cargo.toml
 argglobal
 %argdel
-$argadd /etc/nixos/scripts/window-picker.sh
-edit /etc/nixos/scripts/window-picker.sh
+edit Cargo.toml
 argglobal
 setlocal foldmethod=manual
 setlocal foldexpr=0
@@ -25,13 +24,16 @@ setlocal foldnestmax=0
 setlocal foldenable
 silent! normal! zE
 sil! 1,5fold
+sil! 6,9fold
+sil! 10,12fold
+sil! 13,14fold
 let &fdl = &fdl
-let s:l = 4 - ((3 * winheight(0) + 21) / 43)
+let s:l = 3 - ((2 * winheight(0) + 23) / 46)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 4
-normal! 0109|
+keepjumps 3
+normal! 016|
 tabnext 1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
   silent exe 'bwipe ' . s:wipebuf

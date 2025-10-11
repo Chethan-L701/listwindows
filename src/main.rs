@@ -36,54 +36,32 @@ fn get_hyprland_windows() {
     }
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+struct NiriWindows {
+    id: u16,
+    title: String,
+    app_id: String,
+    is_focused: bool
+}
+
 fn get_niri_windows() {
     let proc = process::Command::new("niri")
         .arg("msg")
+        .arg("--json")
         .arg("windows")
         .output()
         .expect("Failed to execute the Command");
 
+
     let output = String::from_utf8_lossy(&proc.stdout);
-    let windows: Vec<String> = output.trim().split("\n\n").map(|x| x.to_string()).collect();
+    // println!("Output : {output}");
 
-    let window_ids: Vec<String> = windows
-        .iter()
-        .map(|x| x.split("\n").nth(0).unwrap().to_string())
-        .collect();
-
-    let window_titles: Vec<String> = windows
-        .iter()
-        .map(|x| {
-            x.split("\n")
-                .nth(1)
-                .unwrap()
-                .to_string()
-                .split(":")
-                .nth(1)
-                .unwrap()
-                .trim()
-                .replace("\"", "")
-        })
-        .collect();
-
-    let app_names: Vec<String> = windows
-        .iter()
-        .map(|x| {
-            x.split("\n")
-                .nth(2)
-                .unwrap()
-                .to_string()
-                .split(":")
-                .nth(1)
-                .unwrap()
-                .trim()
-                .replace("\"", "")
-        })
-        .collect();
-
-    for i in 0..window_ids.len() {
-        println!("{} {} [{}]", window_ids[i], window_titles[i], app_names[i]);
+    let windows: Vec<NiriWindows> = serde_json::from_str(&output).unwrap();
+    for window in windows {
+        let focused = if window.is_focused {" (focused)"} else {""};
+        println!("Window ID {}:{} {} [{}]", window.id, focused, window.title.trim(), window.app_id.trim());
     }
+
 }
 
 fn main() {

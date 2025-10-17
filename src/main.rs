@@ -2,9 +2,6 @@ use std::env;
 use serde::{Serialize, Deserialize};
 use std::process;
 
-
-
-
 fn get_desktop_manager() -> String {
     if let Ok(dm) = env::var("DESKTOP_SESSION") {
         return dm;
@@ -12,7 +9,6 @@ fn get_desktop_manager() -> String {
         panic!("could not acces the environment variable 'DESKTOP_SESSION'");
     }
 }
-
 
 #[derive(Debug, Serialize, Deserialize)]
 struct HyprlandClients {
@@ -52,9 +48,7 @@ fn get_niri_windows() {
         .output()
         .expect("Failed to execute the Command");
 
-
     let output = String::from_utf8_lossy(&proc.stdout);
-    // println!("Output : {output}");
 
     let windows: Vec<NiriWindows> = serde_json::from_str(&output).unwrap();
     for window in windows {
@@ -65,10 +59,10 @@ fn get_niri_windows() {
 }
 
 fn main() {
-    let dm = get_desktop_manager();
-    if dm == "niri" {
+    let desktop_manager = get_desktop_manager();
+    if desktop_manager == "niri" {
         get_niri_windows();
-    }else if dm == "hyprland-uwsm" {
+    }else if desktop_manager == "hyprland-uwsm" {
         get_hyprland_windows();
     }
 }

@@ -62,7 +62,7 @@ fn main() {
     let desktop_manager = get_desktop_manager();
     if desktop_manager == "niri" {
         get_niri_windows();
-    }else if desktop_manager == "hyprland-uwsm" {
+    }else if (desktop_manager == "hyprland-uwsm") || (desktop_manager == "hyprland") {
         get_hyprland_windows();
     }
 }

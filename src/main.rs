@@ -35,8 +35,8 @@ fn get_hyprland_windows() {
 #[derive(Debug, Serialize, Deserialize)]
 struct NiriWindows {
     id: u16,
-    title: String,
-    app_id: String,
+    title: Option<String>,
+    app_id: Option<String>,
     is_focused: bool
 }
 
@@ -53,7 +53,13 @@ fn get_niri_windows() {
     let windows: Vec<NiriWindows> = serde_json::from_str(&output).unwrap();
     for window in windows {
         let focused = if window.is_focused {" (focused)"} else {""};
-        println!("Window ID {}:{} {} [{}]", window.id, focused, window.title.trim(), window.app_id.trim());
+        println!(
+            "Window ID {}:{} {} [{}]", 
+            window.id, 
+            focused, 
+            window.title.unwrap_or(String::from("no title")).trim(), 
+            window.app_id.unwrap_or(String::from("no app-id")).trim(
+        ));
     }
 
 }

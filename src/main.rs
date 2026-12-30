@@ -1,5 +1,6 @@
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use std::env;
-use serde::{Serialize, Deserialize};
 use std::process;
 
 fn get_desktop_manager() -> String {
@@ -12,9 +13,9 @@ fn get_desktop_manager() -> String {
 
 #[derive(Debug, Serialize, Deserialize)]
 struct HyprlandClients {
-    address : String,
-    class : String,
-    title : String
+    address: String,
+    class: String,
+    title: String,
 }
 
 fn get_hyprland_windows() {
@@ -28,7 +29,12 @@ fn get_hyprland_windows() {
 
     let clients: Vec<HyprlandClients> = serde_json::from_str(&output).unwrap();
     for client in clients {
-        println!("Window ID {}: {} [{}]", client.address.trim(), client.title.trim(), client.class.trim());
+        println!(
+            "Window ID {}: {} [{}]",
+            client.address.trim(),
+            client.title.trim(),
+            client.class.trim()
+        );
     }
 }
 
@@ -37,7 +43,7 @@ struct NiriWindows {
     id: u16,
     title: Option<String>,
     app_id: Option<String>,
-    is_focused: bool
+    is_focused: bool,
 }
 
 fn get_niri_windows() {
@@ -52,23 +58,64 @@ fn get_niri_windows() {
 
     let windows: Vec<NiriWindows> = serde_json::from_str(&output).unwrap();
     for window in windows {
-        let focused = if window.is_focused {" (focused)"} else {""};
+        let focused = if window.is_focused { " (focused)" } else { "" };
         println!(
-            "Window ID {}:{} {} [{}]", 
-            window.id, 
-            focused, 
-            window.title.unwrap_or(String::from("no title")).trim(), 
-            window.app_id.unwrap_or(String::from("no app-id")).trim(
-        ));
+            "Window ID {}:{} {} [{}]",
+            window.id,
+            focused,
+            window.title.unwrap_or(String::from("no title")).trim(),
+            window.app_id.unwrap_or(String::from("no app-id")).trim()
+        );
     }
+}
 
+#[derive(Debug, Serialize, Deserialize)]
+struct DriftWindows {
+    id: u16,
+    title: Option<String>,
+    app_id: Option<String>,
+    is_focused: bool,
+}
+
+fn get_driftwm_windows() {
+    let proc = process::Command::new("driftwm")
+        .arg("msg")
+        .arg("--json")
+        .arg("state")
+        .output()
+        .expect("Failed to execute the Command");
+
+    let output = String::from_utf8_lossy(&proc.stdout);
+
+    let j: Value = serde_json::from_str(&output).unwrap();
+
+    let windows = j["Ok"]["State"]["windows"].clone();
+
+    let windows: Vec<DriftWindows> = serde_json::from_value(windows).unwrap();
+    for window in windows {
+        let focused = if window.is_focused { " (focused)" } else { "" };
+        println!(
+            "Window ID {}:{} {} [{}]",
+            window.id,
+            focused,
+            window.title.unwrap_or(String::from("no title")).trim(),
+            window.app_id.unwrap_or(String::from("no app-id")).trim()
+        );
+    }
 }
 
 fn main() {
     let desktop_manager = get_desktop_manager();
-    if desktop_manager == "niri" {
-        get_niri_windows();
-    }else if (desktop_manager == "hyprland-uwsm") || (desktop_manager == "hyprland") {
-        get_hyprland_windows();
+    match desktop_manager.as_str() {
+        "niri" => {
+            get_niri_windows();
+        }
+        "hyprland-uwsm" | "hyprland" => {
+            get_hyprland_windows();
+        }
+        "driftwm" => {
+            get_driftwm_windows();
+        }
+        _ => {}
     }
 }
